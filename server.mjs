@@ -105,7 +105,7 @@ const clientIp = (req) => (CFG.trustProxy && String(req.headers['x-forwarded-for
 /* ---------------- info ---------------- */
 async function info(rawUrl) {
   const url = checkUrl(rawUrl)
-  const { code, out, err } = await run([...common(), '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
+  const { code, out, err } = await run([...common(), '--extractor-args', 'youtube:player_client=web,mweb,tv', '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
   if (code !== 0) {
   console.error('[yt-dlp info error]', { code, stderr: err })
   throw new UserError(friendly(err))
