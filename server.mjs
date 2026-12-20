@@ -245,6 +245,14 @@ process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown)
 server.listen(CFG.port, CFG.host, async () => {
   console.log(`ClipForge link server on http://${CFG.host}:${CFG.port}`)
   try { ytdlpVersion = (await run(['--version'], { timeoutMs: 10000 })).out.trim() || null } catch { ytdlpVersion = null }
-  try {   const test = await run(['--verbose', '--skip-download', '--no-warnings', 'https://www.youtube.com/watch?v=pIRnaDRKios'], { timeoutMs: 30000 })   console.log('[YouTube diagnostic]', test.code, test.err) } catch (e) {   console.error('[YouTube diagnostic failed]', e.message) }
+    try {
+    const test = await run(
+      ['--verbose', '--skip-download', '--no-warnings', 'https://www.youtube.com/watch?v=pIRnaDRKios'],
+      { timeoutMs: 30000 }
+    )
+    console.log('[YouTube diagnostic]', test.code, test.err)
+  } catch (e) {
+    console.error('[YouTube diagnostic failed]', e.message)
+  }
   if (CFG.allowOrigin.includes('*')) console.log('NOTE: ALLOW_ORIGIN is "*" (any website can use this server). Set ALLOW_ORIGIN=https://yoursite.com for production.')
 })
