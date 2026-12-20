@@ -74,7 +74,7 @@ function run(args, { timeoutMs = 60000, maxBytes = 20e6 } = {}) {
     p.on('close', (code) => { clearTimeout(t); resolve({ code, out, err }) })
   })
 }
-const common = () => ['--ignore-config', '--no-warnings', '--socket-timeout', '20', ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])]
+const common = () => ['--ignore-config', '--no-warnings', '--socket-timeout', '20', '--js-runtimes', 'node', ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])]
 
 /* ---------------- http plumbing ---------------- */
 function cors(req, res) {
