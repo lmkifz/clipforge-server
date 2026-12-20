@@ -106,7 +106,10 @@ const clientIp = (req) => (CFG.trustProxy && String(req.headers['x-forwarded-for
 async function info(rawUrl) {
   const url = checkUrl(rawUrl)
   const { code, out, err } = await run([...common(), '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
-  if (code !== 0) throw new UserError(friendly(err))
+  if (code !== 0) {
+  console.error('[yt-dlp info error]', { code, stderr: err })
+  throw new UserError(friendly(err))
+}
   let d
   try { d = JSON.parse(out) } catch { throw new UserError('Could not read information about this video.') }
   if (d._type === 'playlist') throw new UserError('Playlists and channels are not supported. Paste the link to a single video, VOD or clip.')
