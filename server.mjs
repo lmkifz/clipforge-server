@@ -63,6 +63,7 @@ function friendly(stderr) {
   return `Could not fetch this video. ${last.replace(/^ERROR:\s*/i, '').slice(0, 160)}`.trim()
 }
 
+
 function run(args, { timeoutMs = 60000, maxBytes = 20e6 } = {}) {
   return new Promise((resolve, reject) => {
     const p = spawn(CFG.ytdlp, args, { stdio: ['ignore', 'pipe', 'pipe'] })
@@ -74,7 +75,18 @@ function run(args, { timeoutMs = 60000, maxBytes = 20e6 } = {}) {
     p.on('close', (code) => { clearTimeout(t); resolve({ code, out, err }) })
   })
 }
-const common = () => ['--ignore-config', '--no-warnings', '--socket-timeout', '20', ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])]
+
+const common = () => [
+  '--ignore-config',
+  '--verbose',
+  '--socket-timeout', '20',
+  '--js-runtimes', 'node',
+  '--remote-components', 'ejs:github',
+  '--extractor-args',
+  'youtube:player_client=web,mweb,tv;youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',
+  ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])
+]
+
 
 /* ---------------- http plumbing ---------------- */
 function cors(req, res) {
@@ -104,10 +116,18 @@ function limited(ip, bucket, max) {
 const clientIp = (req) => (CFG.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown'
 
 /* ---------------- info ---------------- */
+
+
 async function info(rawUrl) {
   const url = checkUrl(rawUrl)
+
   const { code, out, err } = await run([...common(), '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
-  if (code !== 0) throw new UserError(friendly(err))
+
+  if (code !== 0) {
+    console.error('[yt-dlp info error]', { code, stderr: err })
+    throw new UserError(friendly(err))
+  }
+
   let d
   try { d = JSON.parse(out) } catch { throw new UserError('Could not read information about this video.') }
   if (d._type === 'playlist') throw new UserError('Playlists and channels are not supported. Paste the link to a single video, VOD or clip.')
@@ -116,6 +136,8 @@ async function info(rawUrl) {
   if (duration && duration > CFG.maxDurationMin * 60) throw new UserError(`This video is ${Math.round(duration / 60)} minutes long. The limit on this server is ${CFG.maxDurationMin} minutes.`)
   return { title: String(d.title || 'video').slice(0, 120), duration, uploader: String(d.uploader || d.channel || '').slice(0, 80), thumbnail: d.thumbnail || null, platform: PLATFORM(new URL(url).hostname) }
 }
+
+
 
 /* ---------------- download jobs ---------------- */
 const jobs = new Map()
@@ -244,5 +266,6 @@ server.listen(CFG.port, CFG.host, async () => {
   console.log(`ClipForge link server on http://${CFG.host}:${CFG.port}`)
   try { ytdlpVersion = (await run(['--version'], { timeoutMs: 10000 })).out.trim() || null } catch { ytdlpVersion = null }
   console.log(ytdlpVersion ? `yt-dlp ${ytdlpVersion}` : 'WARNING: yt-dlp was not found. Install it (see README) or set YTDLP_BIN.')
+
   if (CFG.allowOrigin.includes('*')) console.log('NOTE: ALLOW_ORIGIN is "*" (any website can use this server). Set ALLOW_ORIGIN=https://yoursite.com for production.')
 })
