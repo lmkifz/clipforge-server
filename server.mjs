@@ -80,6 +80,7 @@ const common = () => [
   '--ignore-config',
   '--verbose',
   '--socket-timeout', '20',
+  '--force-ipv4',
   '--js-runtimes', 'node',
   '--remote-components', 'ejs:github',
 
