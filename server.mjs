@@ -73,7 +73,7 @@ function run(args, { timeoutMs = 60000, maxBytes = 20e6 } = {}) {
     p.on('error', (e) => { clearTimeout(t); reject(new UserError(e.code === 'ENOENT' ? 'The server is missing yt-dlp. See the server README.' : String(e.message), 500)) })
     p.on('close', (code) => { clearTimeout(t); resolve({ code, out, err }) })
   })
-}const common = () => [   '--ignore-config',   '--verbose',   '--socket-timeout', '20',   '--js-runtimes', 'node',   '--remote-components', 'ejs:github',   '--extractor-args',   'youtube:player_client=mweb;youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',   ...(CFG.cookies ? ['--cookies', CFG.cookies] : []) ]
+}const common = () => [   '--ignore-config',   '--verbose',   '--socket-timeout', '20',   '--js-runtimes', 'node',   '--remote-components', 'ejs:github',   '--extractor-args',   'youtube:player_client=web,mweb,tv;youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',   ...(CFG.cookies ? ['--cookies', CFG.cookies] : []) ]
 
 /* ---------------- http plumbing ---------------- */
 function cors(req, res) {
@@ -105,7 +105,7 @@ const clientIp = (req) => (CFG.trustProxy && String(req.headers['x-forwarded-for
 /* ---------------- info ---------------- */
 async function info(rawUrl) {
   const url = checkUrl(rawUrl)
-  const { code, out, err } = await run([...common(), '--extractor-args', 'youtube:player_client=web,mweb,tv', '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
+  const { code, out, err } = await run([...common(),  '-J', '--no-playlist', '--skip-download', '--', url], { timeoutMs: 45000 })
   if (code !== 0) {
   console.error('[yt-dlp info error]', { code, stderr: err })
   throw new UserError(friendly(err))
