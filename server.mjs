@@ -73,7 +73,7 @@ function run(args, { timeoutMs = 60000, maxBytes = 20e6 } = {}) {
     p.on('error', (e) => { clearTimeout(t); reject(new UserError(e.code === 'ENOENT' ? 'The server is missing yt-dlp. See the server README.' : String(e.message), 500)) })
     p.on('close', (code) => { clearTimeout(t); resolve({ code, out, err }) })
   })
-}const common = () => ['--ignore-config', '--verbose', '--socket-timeout', '20', '--js-runtimes', 'node', '--remote-components', 'ejs:github', ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])]
+}const common = () => [   '--ignore-config',   '--verbose',   '--socket-timeout', '20',   '--js-runtimes', 'node',   '--remote-components', 'ejs:github',   '--extractor-args',   'youtube:player_client=mweb;youtubepot-bgutilscript:server_home=/opt/bgutil-ytdlp-pot-provider/server',   ...(CFG.cookies ? ['--cookies', CFG.cookies] : []) ]
 
 /* ---------------- http plumbing ---------------- */
 function cors(req, res) {
