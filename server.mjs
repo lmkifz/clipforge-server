@@ -82,8 +82,13 @@ const common = () => [
   '--socket-timeout', '20',
   '--js-runtimes', 'node',
   '--remote-components', 'ejs:github',
+
   '--extractor-args',
-  'youtube:player_client=web,mweb,tv;youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',
+  'youtube:player_client=web,mweb,tv',
+
+  '--extractor-args',
+  'youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',
+
   ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])
 ]
 
