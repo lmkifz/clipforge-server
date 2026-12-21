@@ -87,7 +87,7 @@ const common = () => [
   'youtube:player_client=web,mweb,tv',
 
   '--extractor-args',
-  'youtubepot-bgutilscript:script_path=/opt/bgutil-ytdlp-pot-provider/server/build/generate_once.js',
+'youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416',
 
   ...(CFG.cookies ? ['--cookies', CFG.cookies] : [])
 ]

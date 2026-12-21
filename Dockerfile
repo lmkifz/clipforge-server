@@ -20,4 +20,4 @@ EXPOSE 8787
 
 USER node
 
-CMD ["node", "server.mjs"]
+CMD ["sh", "-c", "node /opt/bgutil-ytdlp-pot-provider/server/build/main.js & sleep 2; exec node server.mjs"]
