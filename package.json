@@ -1,0 +1,9 @@
+{
+  "name": "clipforge-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny self-hosted helper that fetches YouTube / Twitch / Kick videos (via yt-dlp) for the ClipForge add-on.",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs" }
+}
